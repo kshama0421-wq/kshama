@@ -1,0 +1,44 @@
+// When the "Check for Spam" button is clicked, run the spam detection process
+document.getElementById("checkSpam").addEventListener("click", async () => {
+    // Get the user's input from the textarea
+    const message = document.getElementById("emailMessage").value.trim();
+
+    // Get the result display area
+    const resultDiv = document.getElementById("result");
+
+    // Clear any previous results
+    resultDiv.innerHTML = "";
+
+    // Validate the input: Check if the message is empty
+    if (!message) {
+        resultDiv.innerHTML = '<span class="error">Please enter a message to analyze.</span>';
+        return; // Stop further execution if input is invalid
+    }
+
+    try {
+        // Send the input message to the backend server for spam analysis
+        const response = await fetch("http://127.0.0.1:5000/predict", {
+            method: "POST", // Specify the HTTP method as POST
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded", // Inform the server about the data format
+            },
+            body: new URLSearchParams({ message }), // Send the user's message in the request body
+        });
+
+        // Check if the server responded successfully
+        if (response.ok) {
+            // Parse the response as JSON
+            const data = await response.json();
+
+            // Display the classification result to the user
+            resultDiv.textContent = Result: ${data.classification};
+        } else {
+            // Handle errors returned by the server
+            resultDiv.innerHTML = '<span class="error">Error: Unable to classify the message. Please try again.</span>';
+        }
+    } catch (error) {
+        // Catch network errors or other issues
+        console.error("Error:", error);
+        resultDiv.innerHTML = '<span class="error">Error: Could not connect to the server. Please check your connection.</span>';
+    }
+});
